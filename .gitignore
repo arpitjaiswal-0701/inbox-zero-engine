@@ -1,0 +1,6 @@
+# Real configuration never belongs in this repo — templates only.
+rules.yaml
+mailFilters.xml
+sweep-state.json
+sender-ledger*.json
+*.local.*

@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!--
+  Gmail filter-import XML (Atom feed with apps:property entries).
+  Import via: Gmail Settings -> Filters and Blocked Addresses -> Import filters.
+
+  Mapping policy from rules.yaml:
+    action: archive      ->  label + shouldArchive + shouldMarkAsRead
+    action: label-only   ->  label only (mail stays in inbox)
+    only_older_than: Nd  ->  NOT compiled here (filters see mail at age 0);
+                             the label-only form is used instead and the sweep
+                             skill applies the age-guarded archive later.
+
+  OR-merge senders with:  value='a.example OR b.example OR c.example'
+  All senders below are fictional examples.
+-->
+<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
+  <title>Mail Filters</title>
+
+  <!-- Noise sender family: label + archive + mark read on arrival -->
+  <entry>
+    <category term='filter'></category><title>Mail Filter</title><content></content>
+    <apps:property name='from' value='newsletter-platform.example'/>
+    <apps:property name='label' value='Newsletters'/>
+    <apps:property name='shouldArchive' value='true'/>
+    <apps:property name='shouldMarkAsRead' value='true'/>
+  </entry>
+
+  <!-- OR-merged group -->
+  <entry>
+    <category term='filter'></category><title>Mail Filter</title><content></content>
+    <apps:property name='from' value='store-a.example OR store-b.example OR delivery-tracker.example'/>
+    <apps:property name='label' value='Shopping'/>
+    <apps:property name='shouldArchive' value='true'/>
+    <apps:property name='shouldMarkAsRead' value='true'/>
+  </entry>
+
+  <!-- Transactional sender: label-only, stays visible in inbox -->
+  <entry>
+    <category term='filter'></category><title>Mail Filter</title><content></content>
+    <apps:property name='from' value='alerts.example-bank.com OR cards.example-bank.com'/>
+    <apps:property name='label' value='Finance'/>
+  </entry>
+
+  <!-- Important correspondent: label + never-spam -->
+  <entry>
+    <category term='filter'></category><title>Mail Filter</title><content></content>
+    <apps:property name='from' value='visa-office@example.gov'/>
+    <apps:property name='label' value='Personal'/>
+    <apps:property name='shouldNeverSpam' value='true'/>
+  </entry>
+</feed>

@@ -1,0 +1,83 @@
+# rules.yaml — single source of truth for the Inbox Zero Engine
+# Consumers: bulk sweep engine, filter compiler, sweep skill.
+# All senders below are FICTIONAL examples — replace with your census results.
+#
+# action:
+#   archive    = label + mark read + remove from inbox (backlog + future via filter)
+#   label-only = label applied, mail stays in inbox (transactional/identity senders)
+#   keep-inbox = never touched by any mechanism
+#
+# only_older_than: sweep-time recency guard. NEVER compiled into filters
+#   (a filter evaluates mail at delivery, age conditions cannot match).
+#
+# unsubscribe: candidate | done | failed | never (transactional senders = never)
+
+labels:
+  - Finance
+  - Newsletters
+  - Dev
+  - Career
+  - Travel
+  - Shopping
+  - Accounts
+  - Personal
+
+whitelist:  # never auto-archived, never filtered — replied-to or known humans
+  - close.friend@example.com
+  - visa-office@example.gov
+  - support-case@example-vendor.com
+
+rules:
+  # ---------- NEWSLETTERS ----------
+  - match: "from:newsletter-platform.example"        # whole platform domain
+    label: Newsletters
+    action: archive
+    unsubscribe: candidate
+    evidence: "15+ distinct publications in census, every window"
+  - match: "{from:daily-digest.example from:weekly-roundup.example}"
+    label: Newsletters
+    action: archive
+    unsubscribe: candidate
+    evidence: "daily digests, no replies ever"
+
+  # ---------- FINANCE (marketing legs) ----------
+  - match: "{from:promos.example-broker.com from:updates.example-fintech.com}"
+    label: Finance
+    action: archive
+    unsubscribe: candidate
+    evidence: "investment marketing, recurring"
+
+  # ---------- FINANCE (transactional — recency-guarded) ----------
+  - match: "{from:alerts.example-bank.com from:cards.example-bank.com}"
+    label: Finance
+    action: archive
+    only_older_than: 30d      # recent alerts stay visible; filter = label-only
+    unsubscribe: never
+    evidence: "transaction alerts, several per day"
+
+  # ---------- IDENTITY / ACCOUNTS (label-only) ----------
+  - match: "{from:id-portal.example.gov from:security.example-platform.com}"
+    label: Accounts
+    action: archive
+    only_older_than: 30d
+    unsubscribe: never
+    evidence: "OTPs and security notices — freshness matters"
+
+  # ---------- SHOPPING ----------
+  - match: "{from:store-a.example from:store-b.example from:delivery-tracker.example}"
+    label: Shopping
+    action: archive
+    unsubscribe: candidate    # delivery-tracker: never
+    evidence: "promos + shipment notices"
+
+  # ---------- KEEP-INBOX (humans / active matters) ----------
+  - match: "from:visa-office@example.gov"
+    label: Personal
+    action: label-only
+    unsubscribe: never
+    evidence: "active application — starred thread"
+  - match: "{from:recruiter@example-firm.com from:advisor@example-wealth.com}"
+    label: Personal
+    action: keep-inbox        # named humans — manual triage only
+    unsubscribe: never
+    evidence: "individual correspondents"
