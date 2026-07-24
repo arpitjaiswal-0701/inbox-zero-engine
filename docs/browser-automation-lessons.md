@@ -53,6 +53,10 @@ Every sweep step starts from a URL: `https://mail.google.com/mail/u/0/#search/<u
 
 Gmail warns and is right: a filter is evaluated against *incoming* mail, so `in:inbox`, `older_than:`, and similar criteria never match. Strip search-context tokens before creating filters from a search (the "Search" dropdown in the advanced-search panel must be **All Mail**, not Inbox).
 
-## 12. Two-strikes rule
+## 12. The all-matching banner link may ignore synthetic clicks — page-loop is the dependable path
+
+Even when the "Select all conversations that match this search" banner renders (lesson 1), the link itself can be unresponsive to synthetic clicks: in the reference build it accepted exactly one click across a whole session and silently ignored every later attempt — coordinates verified, ref verified, no error, no selection change. Do not burn attempts on it. The fallback that always works is the **page-loop**: select-page checkbox → action(s) → list auto-advances → repeat until "No messages matched your search". ~50 threads per cycle; a few thousand threads drain in ~30–50 cycles. Slower per thread, but zero-failure — and it composes with lesson 13 below: when an element goes unresponsive, route around it, don't debug it.
+
+## 13. Two-strikes rule
 
 Any UI element that rejects two properly-aimed interaction attempts is not going to yield to a third. Log it, route around it (different surface: API, filters, per-page fallback), and keep the run moving. Every rabbit hole in a long automation session costs more than the feature it chases.

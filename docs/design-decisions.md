@@ -17,6 +17,7 @@ Decision log from the reference build. Alternatives were genuinely considered; r
 | 11 | Canary-then-release rollout for autonomous sweeps | All-at-once; per-batch human review | Retains full autonomy while ensuring a bad rule surfaces on one sender group, not forty. |
 | 12 | No scheduling of the agent pass | Cron/scheduled sweeps | Steady state must be free. Manual trigger keeps the human in control of when tokens are spent. |
 | 13 | Per-thread "swept" meta-label dropped for bulk sets | Meta-label on every touched thread | The label required the unreliable bulk Label-as menu (see lessons doc). Undo handle became per-sender searches — weaker but sufficient, and it unblocked the 1000× faster sweep path. Recorded as an accepted trade-off. |
+| 14 | Category-classifier sweeps as the residual pass | Per-sender rules for the long tail; per-thread agent triage | After sender rules drain the head of the distribution, the tail is thousands of one-off senders. Gmail's own `category:promotions` / `category:updates` classifier is a free, pre-computed rule that covers almost all of it. Two searches (`in:inbox category:promotions -is:starred -from:<whitelisted…>` and `in:inbox category:updates older_than:30d -is:starred`) replaced what a multi-agent triage would have burned 5–10× the tokens on. Run category sweeps *first* in any future sweep — they now precede per-rule work in the reference skill. |
 
 ## Trade-offs accepted
 
